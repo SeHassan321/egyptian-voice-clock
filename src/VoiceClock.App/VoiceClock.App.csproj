@@ -12,7 +12,7 @@
 
     <ApplicationTitle>الساعة الناطقة</ApplicationTitle>
     <ApplicationId>com.egyptianvoiceclock.app</ApplicationId>
-    <ApplicationDisplayVersion>1.2.0</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>1.2.1</ApplicationDisplayVersion>
     <!-- CI overrides this with the run number so every build can be installed over the previous one. -->
     <ApplicationVersion>1</ApplicationVersion>
 
@@ -20,12 +20,15 @@
   </PropertyGroup>
 
   <!-- Release produces both an Android App Bundle (Play Store) and an APK (direct install).
-       Phones only (arm64-v8a, every Android phone since about 2017): leaving out the x86_64 code for
-       emulators and Chromebooks keeps the APK about 10 MB smaller to download and share.
+       Phones only: arm64-v8a, plus armeabi-v7a because many budget phones run a 32-bit Android on a
+       64-bit chip (the Samsung Galaxy A13 is one) and cannot install a 64-bit-only APK. The x86_64
+       code for emulators and Chromebooks is left out to keep the APK smaller.
+       android-arm stays last: with it first, .NET 10 publish wrote wrong JNI preload tables for the
+       other ABIs (dotnet/android#10544).
        Debug builds keep the default ABIs so the emulator still works. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <AndroidPackageFormats>aab;apk</AndroidPackageFormats>
-    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifiers>android-arm64;android-arm</RuntimeIdentifiers>
   </PropertyGroup>
 
   <!--
